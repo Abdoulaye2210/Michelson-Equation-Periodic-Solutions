@@ -25,13 +25,13 @@ where $c_k$ is the coefficient of $\cos(kLt)$ in $y^2$. The unknowns are $L$ and
 
 ## Results
 
-![The branch of periodic solutions, and its orbits](figure.png)
+<p align="center"><img src="figure.png" width="720" alt="The branch of periodic solutions, and its orbits"></p>
 
-Left: the period against $\lambda$. Right: orbits along the branch in the plane $(y,y')$, coloured by their period.
+(a) The period against $\lambda$. The branch ends on the gray curve, twice the period of its first part. (b) Orbits along the branch in the plane $(y,y')$.
 
-<p align="center"><img src="orbits.png" width="620" alt="Sixty periodic orbits of the branch in the space of y, y' and y''"></p>
+<p align="center"><img src="orbits.png" width="680" alt="Seventy periodic orbits of the branch in the space of y, y' and y''"></p>
 
-Sixty orbits of the branch in the space $(y,y',y'')$, where the equation is a flow in three dimensions.
+Seventy orbits of the branch, coloured by their period, in the space $(y,y',y'')$, where the equation is a flow in three dimensions.
 
 The files `S1.mat` and `S2.mat` contain two solutions for $\lambda=1$. They belong to the same branch.
 
@@ -53,6 +53,7 @@ Integrated over one period from the computed initial values, S1 returns to its s
 |:---|:---|
 | `michelson.py` | Newton's method, continuation and the check, in Python |
 | `figure.py` | draws `figure.png` and `orbits.png` |
+| `plotstyle.py` | the look of the figures |
 | `S1.mat`, `S2.mat` | two solutions for $\lambda=1$ |
 | `F_michelson.m`, `DF_michelson.m` | the equations and the matrix of their derivatives |
 | `newton_michelson.m`, `cont_per_michelson.m` | Newton's method and the continuation in $\lambda$ |

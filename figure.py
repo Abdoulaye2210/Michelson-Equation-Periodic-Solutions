@@ -1,81 +1,76 @@
-"""Draws figure.png (the branch of periodic solutions and some orbits) and orbits.png (the orbits in space)."""
+"""Draws figure.png (the branch of periodic solutions and its orbits) and orbits.png (the orbits in space)."""
 
-import numpy as np
-import matplotlib
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 from PIL import Image, ImageChops
-
-plt.rcParams.update({
-    "font.family": "serif", "font.serif": ["STIXGeneral"], "mathtext.fontset": "stix",
-    "font.size": 10, "axes.labelsize": 10, "axes.titlesize": 10, "legend.fontsize": 9,
-    "xtick.labelsize": 9, "ytick.labelsize": 9, "axes.spines.top": False, "axes.spines.right": False,
-    "axes.linewidth": 0.8, "legend.frameon": False, "savefig.dpi": 300, "savefig.facecolor": "white"})
-GRAY, NAVY, BRICK = "#9b9b9b", "#1f3a5f", "#a63d2f"
-from matplotlib.colors import LinearSegmentedColormap, Normalize
-
+from plotstyle import *
 import michelson as mi
 
 
-def draw():
+def follow():
+    """The branch through S1 and S2, as rows (lambda, L, b_1, ..., b_N), with the stored solutions."""
     u = mi.newton(mi.start("S1.mat", 80), 1.0)
+    v = mi.newton(mi.start("S2.mat", 80), 1.0)
     up, down = mi.branch(u, 1.0, 0.005, 1500), mi.branch(u, 1.0, 0.005, 600, -1)
     fold, i, j = mi.end_points(up)
     rows = np.vstack([down[::-1], up[1:j + 1]])
-    lam, T = rows[:, 0], 2 * np.pi / rows[:, 1]
-    v = mi.newton(mi.start("S2.mat", 80), 1.0)
-    fig, (a, b) = plt.subplots(1, 2, figsize=(7.2, 3.4), layout="constrained", width_ratios=[1, 1.12])
-    a.plot(lam, T, color=NAVY, lw=1.8, label="branch")
-    a.plot([1, 1], [2 * np.pi / u[0], 2 * np.pi / v[0]], "o", color=BRICK, ms=5.5, label="stored solutions S1, S2")
-    a.annotate("S1", (1, 2 * np.pi / u[0]), xytext=(0, -13), textcoords="offset points", ha="center")
-    a.annotate("S2", (1, 2 * np.pi / v[0]), xytext=(7, 5), textcoords="offset points")
-    a.set(xlabel=r"parameter $\lambda$", ylabel="period", xlim=(0, 1.35), ylim=(5.7, 13.2))
-    a.set_title("One branch of odd periodic solutions", loc="left")
-    ramp = LinearSegmentedColormap.from_list("ramp", ["#b9cbe0", "#6d8fb8", NAVY, "#5a2a3c", BRICK])
-    norm = Normalize(T.min(), T.max())
+    return u, v, rows, fold, 2 * np.pi / up[i, 1]
+
+
+def orbit(w, points=700):
+    """(y, y', y'') over one period."""
+    n = np.arange(1, len(w))
+    a = np.outer(np.linspace(0, 2 * np.pi / w[0], points), n) * w[0]
+    return np.sin(a) @ w[1:], np.cos(a) @ (n * w[0] * w[1:]), -np.sin(a) @ ((n * w[0]) ** 2 * w[1:])
+
+
+def along(rows, places):
+    """The rows at the given parts of the length of the branch."""
     s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(rows, axis=0), axis=1))]
-    for q in np.linspace(0.03, 1, 24) * s[-1]:
-        k = np.abs(s - q).argmin()
-        w = rows[k, 1:]
-        t = np.linspace(0, 2 * np.pi / w[0], 700)
-        n = np.arange(1, len(w))
-        dy = np.cos(np.outer(t, n) * w[0]) @ (n * w[0] * w[1:])
-        b.plot(mi.solution(w, t), dy, color=ramp(norm(T[k])), lw=1.1)
-    b.set(xlabel="$y$", ylabel="$y'$")
-    b.margins(0.05)
-    b.set_title("Orbits along the branch", loc="left")
-    fig.colorbar(plt.cm.ScalarMappable(norm, ramp), ax=b, pad=0.02, label="period").outline.set_linewidth(0.6)
-    a.legend(loc="upper center", bbox_to_anchor=(0.5, -0.19), ncols=2, handlelength=1.6, columnspacing=1.1)
+    return [np.abs(s - q * s[-1]).argmin() for q in places]
+
+
+def draw():
+    u, v, rows, fold, fold_period = follow()
+    lam, T = rows[:, 0], 2 * np.pi / rows[:, 1]
+    fig = plt.figure(figsize=(7.0, 10.5))
+    a, b = axes(fig, 0.75, 6.2, 6.05, 3.95), axes(fig, 0.75, 1.0, 6.05, 3.85)
+    a.plot(lam, T, color=BLUE, lw=2.6, zorder=3)
+    first = slice(0, np.argmax(lam))
+    a.plot(lam[first], 2 * T[first], color=GRAY, lw=1.6, ls=DASH, zorder=2)
+    a.plot([1], [2 * np.pi / u[0]], "o", color=BRICK, ms=8, zorder=5)
+    a.plot([1], [2 * np.pi / v[0]], "s", color=GREEN, mec="#4B7A12", ms=8, zorder=5)
+    a.plot([fold], [fold_period], "D", color="black", ms=6, zorder=5)
+    a.plot([lam[-1]], [T[-1]], "^", color="black", ms=8, zorder=5)
+    a.set(xlim=(0, 1.4), ylim=(5.8, 14.2), xlabel=r"parameter $\lambda$", ylabel="period $T$")
+    a.set_title("(a) the branch of odd periodic solutions", loc="left")
+    callout(a, f"S1, $T={2 * np.pi / u[0]:.4f}$", (1.13, 6.15), ([1], [2 * np.pi / u[0]]), (1, 6.6), BRICK, 5)
+    callout(a, f"S2, $T={2 * np.pi / v[0]:.4f}$", (0.72, 8.7), ([1], [2 * np.pi / v[0]]), (1, 9.3), "#4B7A12", 5)
+    callout(a, f"turns back at\n$\\lambda={fold:.4f}$", (1.27, 9.7), ([fold], [fold_period]), (fold, fold_period), "black", 4.5)
+    callout(a, f"end, $\\lambda={lam[-1]:.4f}$:\ntwo turns of the first solution", (0.36, 10.7), ([lam[-1]], [T[-1]]), (lam[-1], T[-1]), "black", 5)
+    callout(a, "twice the first period", (0.80, 13.75), (lam[first], 2 * T[first]), (0.66, 13.1), "#5E5E5E", 0.8)
+    key(fig, [line(BLUE, "branch", 2.6), line(GRAY, "twice the period of the first part", 1.6, DASH)], 2, 3.77, 5.55)
+
+    for k in along(rows, np.linspace(0.03, 1, 26)):
+        b.plot(*orbit(rows[k, 1:])[:2], color="#BFC5CA", lw=1.0, zorder=1)
+    b.plot(*[c[:350] for c in orbit(rows[-1, 1:])[:2]], color="black", lw=1.8, ls=DASH, zorder=3)
+    b.plot(*orbit(v)[:2], color="#5C9417", lw=2.6, zorder=4)
+    b.plot(*orbit(u)[:2], color=BRICK, lw=2.6, zorder=5)
+    b.set(xlabel="$y$", ylabel=r"$y^{\prime}$", xlim=(-2.75, 2.75), ylim=(-3.5, 2.1))
+    b.set_title("(b) orbits along the branch", loc="left")
+    key(fig, [line(BRICK, "S1", 2.6), line("#5C9417", "S2", 2.6), line("black", "end of the branch", 1.8, DASH), line("#BFC5CA", "other orbits", 1.2)], 4, 3.77, 0.42)
     return fig
 
 
-
 def draw_space():
-    """The periodic orbits of the branch in the space (y, y', y'')."""
-    u = mi.newton(mi.start("S1.mat", 80), 1.0)
-    up, down = mi.branch(u, 1.0, 0.005, 1500), mi.branch(u, 1.0, 0.005, 600, -1)
-    _, _, j = mi.end_points(up)
-    rows = np.vstack([down[::-1], up[1:j + 1]])
+    """The periodic orbits of the branch in the space (y, y', y''), coloured by their period."""
+    u, v, rows, _, _ = follow()
     T = 2 * np.pi / rows[:, 1]
-    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(rows, axis=0), axis=1))]
-    ramp = LinearSegmentedColormap.from_list("ramp", ["#a9bfd8", "#5f86b5", NAVY, "#5a2a3c", BRICK, "#d08a5a"])
-    norm = Normalize(T.min(), T.max())
-    fig = plt.figure(figsize=(5.6, 4.3))
-    ax = fig.add_axes([0.0, 0.02, 0.86, 0.98], projection="3d")
-    for q in np.linspace(0.02, 1, 60) * s[-1]:
-        k = np.abs(s - q).argmin()
-        w = rows[k, 1:]
-        n = np.arange(1, len(w))
-        a = np.outer(np.linspace(0, 2 * np.pi / w[0], 600), n) * w[0]
-        ax.plot(np.sin(a) @ w[1:], np.cos(a) @ (n * w[0] * w[1:]), -np.sin(a) @ ((n * w[0]) ** 2 * w[1:]), color=ramp(norm(T[k])), lw=1.0)
-    ax.view_init(24, -58)
-    ax.set_box_aspect((1.1, 1.1, 0.85), zoom=0.95)
-    ax.set(xlabel="$y$", ylabel="$y'$", zlabel="$y''$", xticks=[-2, -1, 0, 1, 2], yticks=[-3, -2, -1, 0, 1], zticks=[-2, -1, 0, 1, 2])
-    for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
-        axis.set_pane_color((1, 1, 1, 0))
-        axis._axinfo["grid"].update(color="#dedede", linewidth=0.5)
-    bar = fig.colorbar(plt.cm.ScalarMappable(norm, ramp), cax=fig.add_axes([0.88, 0.22, 0.022, 0.56]), label="period")
-    bar.outline.set_linewidth(0.6)
+    norm = plt.Normalize(6, 13)
+    fig = plt.figure(figsize=(7.0, 5.6))
+    ax = fig.add_axes([-0.05, 0.0, 0.93, 1.0], projection="3d")
+    for k in along(rows, np.linspace(0.01, 1, 70)):
+        ax.plot(*orbit(rows[k, 1:]), color=PARULA(norm(T[k])), lw=1.4)
+    space(ax, (1.1, 1.1, 0.85), 0.92, (24, -58), ([-2, -1, 0, 1, 2], [-3, -2, -1, 0, 1], [-2, -1, 0, 1, 2]), ("$y$", r"$y^{\prime}$", r"$y^{\prime\prime}$"), (5, 5, 3))
+    color_bar(fig, (6.1, 1.35, 0.2, 2.9), PARULA, 6, 13, "period $T$", [6, 7, 8, 9, 10, 11, 12, 13])
     return fig
 
 
@@ -88,5 +83,5 @@ def save_without_margins(fig, name, margin=36):
 
 
 if __name__ == "__main__":
-    draw().savefig("figure.png", bbox_inches="tight")
+    draw().savefig("figure.png")
     save_without_margins(draw_space(), "orbits.png")
