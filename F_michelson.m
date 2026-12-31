@@ -6,7 +6,7 @@ function [F]=F_michelson(x,lambda)
 %  2) lambda : parameter
 
 m=length(x)/2;
-F=zeros(3*m,1);
+F=zeros(2*m,1);
 L=x(1);
 a=[x(2);x(2*(1:m-1)+1)];
 b=[0;x(2*(2:m))];
@@ -37,11 +37,11 @@ function [s]=quadratic_sumFFTee(a1,a2)
 
 m=length(a1);
 
-b1=flipdim(a1(2:m),1);
+b1=flip(a1(2:m),1);
 ta1=[zeros(m,1);b1;a1;zeros(m,1)];
 tu1=ifft(ifftshift(ta1));
 
-b2=flipdim(a2(2:m),1);
+b2=flip(a2(2:m),1);
 ta2=[zeros(m,1);b2;a2;zeros(m,1)];
 tu2=ifft(ifftshift(ta2));
 
@@ -58,11 +58,11 @@ function [s]=quadratic_sumFFToo(a1,a2)
 
 m=length(a1);
 
-b1=flipdim(a1(2:m),1);
+b1=flip(a1(2:m),1);
 ta1=[zeros(m,1);-b1;a1;zeros(m,1)];
 tu1=ifft(ifftshift(ta1));
 
-b2=flipdim(a2(2:m),1);
+b2=flip(a2(2:m),1);
 ta2=[zeros(m,1);-b2;a2;zeros(m,1)];
 tu2=ifft(ifftshift(ta2));
 
@@ -79,11 +79,11 @@ function [s]=quadratic_sumFFTeo(a1,a2)
 
 m=length(a1);
 
-b1=flipdim(a1(2:m),1);
+b1=flip(a1(2:m),1);
 ta1=[zeros(m,1);b1;a1;zeros(m,1)];
 tu1=ifft(ifftshift(ta1));
 
-b2=flipdim(a2(2:m),1);
+b2=flip(a2(2:m),1);
 ta2=[zeros(m,1);-b2;a2;zeros(m,1)];
 tu2=ifft(ifftshift(ta2));
 

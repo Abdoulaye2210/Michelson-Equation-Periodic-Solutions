@@ -2,7 +2,7 @@ close all
 
 load S2
 
-steps=40;
+steps=26; % the branch turns back at lambda = 1.2662
 delta=.01;
 
 N=length(x);
