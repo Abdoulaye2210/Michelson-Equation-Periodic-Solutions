@@ -29,6 +29,10 @@ where $c_k$ is the coefficient of $\cos(kLt)$ in $y^2$. The unknowns are $L$ and
 
 Left: the period against $\lambda$. Right: orbits along the branch in the plane $(y,y')$, coloured by their period.
 
+<p align="center"><img src="orbits.png" width="620" alt="Sixty periodic orbits of the branch in the space of y, y' and y''"></p>
+
+Sixty orbits of the branch in the space $(y,y',y'')$, where the equation is a flow in three dimensions.
+
 The files `S1.mat` and `S2.mat` contain two solutions for $\lambda=1$. They belong to the same branch.
 
 | Point of the branch | $\lambda$ | Period |
@@ -48,7 +52,7 @@ Integrated over one period from the computed initial values, S1 returns to its s
 | File | Contents |
 |:---|:---|
 | `michelson.py` | Newton's method, continuation and the check, in Python |
-| `figure.py` | draws `figure.png` |
+| `figure.py` | draws `figure.png` and `orbits.png` |
 | `S1.mat`, `S2.mat` | two solutions for $\lambda=1$ |
 | `F_michelson.m`, `DF_michelson.m` | the equations and the matrix of their derivatives |
 | `newton_michelson.m`, `cont_per_michelson.m` | Newton's method and the continuation in $\lambda$ |

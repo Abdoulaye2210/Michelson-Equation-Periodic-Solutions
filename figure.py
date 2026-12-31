@@ -1,9 +1,10 @@
-"""Draws figure.png: the branch of periodic solutions, and some of its orbits."""
+"""Draws figure.png (the branch of periodic solutions and some orbits) and orbits.png (the orbits in space)."""
 
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from PIL import Image, ImageChops
 
 plt.rcParams.update({
     "font.family": "serif", "font.serif": ["STIXGeneral"], "mathtext.fontset": "stix",
@@ -48,5 +49,44 @@ def draw():
     return fig
 
 
+
+def draw_space():
+    """The periodic orbits of the branch in the space (y, y', y'')."""
+    u = mi.newton(mi.start("S1.mat", 80), 1.0)
+    up, down = mi.branch(u, 1.0, 0.005, 1500), mi.branch(u, 1.0, 0.005, 600, -1)
+    _, _, j = mi.end_points(up)
+    rows = np.vstack([down[::-1], up[1:j + 1]])
+    T = 2 * np.pi / rows[:, 1]
+    s = np.r_[0, np.cumsum(np.linalg.norm(np.diff(rows, axis=0), axis=1))]
+    ramp = LinearSegmentedColormap.from_list("ramp", ["#a9bfd8", "#5f86b5", NAVY, "#5a2a3c", BRICK, "#d08a5a"])
+    norm = Normalize(T.min(), T.max())
+    fig = plt.figure(figsize=(5.6, 4.3))
+    ax = fig.add_axes([0.0, 0.02, 0.86, 0.98], projection="3d")
+    for q in np.linspace(0.02, 1, 60) * s[-1]:
+        k = np.abs(s - q).argmin()
+        w = rows[k, 1:]
+        n = np.arange(1, len(w))
+        a = np.outer(np.linspace(0, 2 * np.pi / w[0], 600), n) * w[0]
+        ax.plot(np.sin(a) @ w[1:], np.cos(a) @ (n * w[0] * w[1:]), -np.sin(a) @ ((n * w[0]) ** 2 * w[1:]), color=ramp(norm(T[k])), lw=1.0)
+    ax.view_init(24, -58)
+    ax.set_box_aspect((1.1, 1.1, 0.85), zoom=0.95)
+    ax.set(xlabel="$y$", ylabel="$y'$", zlabel="$y''$", xticks=[-2, -1, 0, 1, 2], yticks=[-3, -2, -1, 0, 1], zticks=[-2, -1, 0, 1, 2])
+    for axis in (ax.xaxis, ax.yaxis, ax.zaxis):
+        axis.set_pane_color((1, 1, 1, 0))
+        axis._axinfo["grid"].update(color="#dedede", linewidth=0.5)
+    bar = fig.colorbar(plt.cm.ScalarMappable(norm, ramp), cax=fig.add_axes([0.88, 0.22, 0.022, 0.56]), label="period")
+    bar.outline.set_linewidth(0.6)
+    return fig
+
+
+def save_without_margins(fig, name, margin=36):
+    """Save the figure and cut the white border that a picture in space leaves around it."""
+    fig.savefig(name)
+    picture = Image.open(name).convert("RGB")
+    x0, y0, x1, y1 = ImageChops.invert(picture).getbbox()
+    picture.crop((max(x0 - margin, 0), max(y0 - margin, 0), min(x1 + margin, picture.width), min(y1 + margin, picture.height))).save(name)
+
+
 if __name__ == "__main__":
     draw().savefig("figure.png", bbox_inches="tight")
+    save_without_margins(draw_space(), "orbits.png")
