@@ -37,26 +37,26 @@ def draw():
     first = slice(0, np.argmax(lam))
     a.plot(lam[first], 2 * T[first], color=GRAY, lw=1.6, ls=DASH, zorder=2)
     a.plot([1], [2 * np.pi / u[0]], "o", color=BRICK, ms=8, zorder=5)
-    a.plot([1], [2 * np.pi / v[0]], "s", color=GREEN, mec="#4B7A12", ms=8, zorder=5)
-    a.plot([fold], [fold_period], "D", color="black", ms=6, zorder=5)
-    a.plot([lam[-1]], [T[-1]], "^", color="black", ms=8, zorder=5)
+    a.plot([1], [2 * np.pi / v[0]], "s", color=GREEN, mec="#5DAA62", ms=8, zorder=5)
+    a.plot([fold], [fold_period], "D", color=DARK, ms=6, zorder=5)
+    a.plot([lam[-1]], [T[-1]], "^", color=DARK, ms=8, zorder=5)
     a.set(xlim=(0, 1.4), ylim=(5.8, 14.2), xlabel=r"parameter $\lambda$", ylabel="period $T$")
     a.set_title("(a) the branch of odd periodic solutions", loc="left")
     callout(a, f"S1, $T={2 * np.pi / u[0]:.4f}$", (1.13, 6.15), ([1], [2 * np.pi / u[0]]), (1, 6.6), BRICK, 5)
-    callout(a, f"S2, $T={2 * np.pi / v[0]:.4f}$", (0.72, 8.7), ([1], [2 * np.pi / v[0]]), (1, 9.3), "#4B7A12", 5)
-    callout(a, f"turns back at\n$\\lambda={fold:.4f}$", (1.27, 9.7), ([fold], [fold_period]), (fold, fold_period), "black", 4.5)
-    callout(a, f"end, $\\lambda={lam[-1]:.4f}$:\ntwo turns of the first solution", (0.36, 10.7), ([lam[-1]], [T[-1]]), (lam[-1], T[-1]), "black", 5)
-    callout(a, "twice the first period", (0.80, 13.75), (lam[first], 2 * T[first]), (0.66, 13.1), "#5E5E5E", 0.8)
+    callout(a, f"S2, $T={2 * np.pi / v[0]:.4f}$", (0.72, 8.7), ([1], [2 * np.pi / v[0]]), (1, 9.3), "#5DAA62", 5)
+    callout(a, f"turns back at\n$\\lambda={fold:.4f}$", (1.27, 9.7), ([fold], [fold_period]), (fold, fold_period), DARK, 4.5)
+    callout(a, f"end, $\\lambda={lam[-1]:.4f}$:\ntwo turns of the first solution", (0.36, 10.7), ([lam[-1]], [T[-1]]), (lam[-1], T[-1]), DARK, 5)
+    callout(a, "twice the first period", (0.80, 13.75), (lam[first], 2 * T[first]), (0.66, 13.1), "#8A9095", 0.8)
     key(fig, [line(BLUE, "branch", 2.6), line(GRAY, "twice the period of the first part", 1.6, DASH)], 2, 3.77, 5.55)
 
     for k in along(rows, np.linspace(0.03, 1, 26)):
-        b.plot(*orbit(rows[k, 1:])[:2], color="#BFC5CA", lw=1.0, zorder=1)
-    b.plot(*[c[:350] for c in orbit(rows[-1, 1:])[:2]], color="black", lw=1.8, ls=DASH, zorder=3)
-    b.plot(*orbit(v)[:2], color="#5C9417", lw=2.6, zorder=4)
+        b.plot(*orbit(rows[k, 1:])[:2], color="#CDD3D7", lw=1.0, zorder=1)
+    b.plot(*[c[:350] for c in orbit(rows[-1, 1:])[:2]], color=DARK, lw=1.8, ls=DASH, zorder=3)
+    b.plot(*orbit(v)[:2], color="#7CC47F", lw=2.6, zorder=4)
     b.plot(*orbit(u)[:2], color=BRICK, lw=2.6, zorder=5)
     b.set(xlabel="$y$", ylabel=r"$y^{\prime}$", xlim=(-2.75, 2.75), ylim=(-3.5, 2.1))
     b.set_title("(b) orbits along the branch", loc="left")
-    key(fig, [line(BRICK, "S1", 2.6), line("#5C9417", "S2", 2.6), line("black", "end of the branch", 1.8, DASH), line("#BFC5CA", "other orbits", 1.2)], 4, 3.77, 0.42)
+    key(fig, [line(BRICK, "S1", 2.6), line("#7CC47F", "S2", 2.6), line(DARK, "end of the branch", 1.8, DASH), line("#CDD3D7", "other orbits", 1.2)], 4, 3.77, 0.42)
     return fig
 
 
@@ -68,9 +68,9 @@ def draw_space():
     fig = plt.figure(figsize=(7.0, 5.6))
     ax = fig.add_axes([-0.05, 0.0, 0.93, 1.0], projection="3d")
     for k in along(rows, np.linspace(0.01, 1, 70)):
-        ax.plot(*orbit(rows[k, 1:]), color=PARULA(norm(T[k])), lw=1.4)
+        ax.plot(*orbit(rows[k, 1:]), color=LINEMAP(norm(T[k])), lw=1.4)
     space(ax, (1.1, 1.1, 0.85), 0.92, (24, -58), ([-2, -1, 0, 1, 2], [-3, -2, -1, 0, 1], [-2, -1, 0, 1, 2]), ("$y$", r"$y^{\prime}$", r"$y^{\prime\prime}$"), (5, 5, 3))
-    color_bar(fig, (6.1, 1.35, 0.2, 2.9), PARULA, 6, 13, "period $T$", [6, 7, 8, 9, 10, 11, 12, 13])
+    color_bar(fig, (6.1, 1.35, 0.2, 2.9), LINEMAP, 6, 13, "period $T$", [6, 7, 8, 9, 10, 11, 12, 13])
     return fig
 
 
