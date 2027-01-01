@@ -85,6 +85,10 @@ cont_per_michelson
 1. D. Michelson, *Steady solutions of the Kuramoto-Sivashinsky equation*, Physica D 19 (1986), 89-111.
 2. W. C. Troy, *The existence of steady solutions of the Kuramoto-Sivashinsky equation*, Journal of Differential Equations 82 (1989), 269-313.
 
+## License
+
+© 2026 Abdoulaye Thiam. The programs, the data, the tables and the figures of this repository are under the [Creative Commons Attribution 4.0 International license](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0), see the file `LICENSE`. Everybody may use, change and share them, on the condition that the author is named.
+
 ## Author
 
 Abdoulaye Thiam, Department of Mathematics, Allen University, Columbia, South Carolina, USA. [ORCID 0009-0009-0731-0718](https://orcid.org/0009-0009-0731-0718)
