@@ -8,7 +8,7 @@ The Michelson equation describes the steady solutions of the Kuramoto-Sivashinsk
 y'''+y'+\tfrac12\,y^2=\lambda^2 .
 ```
 
-An odd solution of period $2\pi/L$ is written $y(t)=\sum_{k\ge1}b_k\sin(kLt)$. Putting this series in the equation gives one equation for each cosine:
+An odd solution of period $2\pi/L$ is written $y(t)=\sum_{k\ge1}b_k\,\sin(kLt)$. Putting this series in the equation gives one equation for each cosine:
 
 ```math
 \tfrac14\sum_{k\ge1}b_k^2=\lambda^2,\qquad
@@ -56,10 +56,10 @@ Integrated over one period from the computed initial values, S1 returns to its s
 | `plotstyle.py` | the look of the figures |
 | `S1.mat`, `S2.mat` | two solutions for $\lambda=1$ |
 | `F_michelson.m`, `DF_michelson.m` | the equations and the matrix of their derivatives |
-| `newton_michelson.m`, `cont_per_michelson.m` | Newton's method and the continuation in $\lambda$ |
-| `quadratic_sumFFTee.m`, `quadratic_sumFFTeo.m`, `quadratic_sumFFToo.m` | products of Fourier series |
-| `exp_decay_a_least_square.m`, `exp_decay_b_least_square.m`, `alg_decay_b_least_square.m` | rate of decay of the coefficients, by least squares |
-| `finite_diff_michelson.m`, `F_michelson_test.m`, `plot_periodic.m` | tests and drawing |
+| `newton_michelson.m`<br>`cont_per_michelson.m` | Newton's method and the continuation in $\lambda$ |
+| `quadratic_sumFFTee.m`<br>`quadratic_sumFFTeo.m`<br>`quadratic_sumFFToo.m` | products of Fourier series |
+| `exp_decay_a_least_square.m`<br>`exp_decay_b_least_square.m`<br>`alg_decay_b_least_square.m` | rate of decay of the coefficients, by least squares |
+| `finite_diff_michelson.m`<br>`F_michelson_test.m`<br>`plot_periodic.m` | tests and drawing |
 | `Michelson.zip` | the first version of the MATLAB files |
 
 ## How to run
